@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vendor Operations &amp; AI Governance Control Tower</title>
+  <meta name="description" content="Client-side AI-first Vendor and EOR Partner Operations Control Tower: automated data quality audits, lifecycle playbooks, Human-in-the-Loop AI guardrails, Zendesk root-cause tracking, and executive ops briefs." />
+  <meta name="theme-color" content="#F7F9FC" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M4 7.5L12 3L20 7.5V16.5L12 21L4 16.5V7.5Z" stroke="currentColor" stroke-width="2" />
+            <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">Vendor Ops Control Tower</span>
+          <span class="brand-sub">EOR Partner Operations &amp; AI Governance</span>
+        </div>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="Vendor operations modules">
+        <button id="tab-vendors" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panel-vendors">Vendor Audit &amp; Playbooks</button>
+        <button id="tab-ai" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-ai">AI &amp; HITL Governance</button>
+        <button id="tab-escalations" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-escalations">Escalations &amp; Ops Update</button>
+        <button id="tab-guide" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-guide">How to Use</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="intro-banner" aria-labelledby="main-heading">
+      <div>
+        <h1 id="main-heading">Keep global partner data clean and govern AI workflows with confidence</h1>
+        <p class="intro-sub">
+          Audit EOR and Benefits partners for compliance gaps, standardize onboarding and migration playbooks, enforce Human-in-the-Loop (HITL) AI oversight tiers, and turn Zendesk escalations into root-cause fixes.
+          <button id="btn-open-guide" class="inline-guide-btn" type="button">New here? Read the 2-minute guide</button>
+        </p>
+      </div>
+      <div id="status-toast" class="status-toast" aria-live="polite" role="status"></div>
+    </section>
+
+    <!-- PANEL 1: VENDOR AUDIT & LIFECYCLE PLAYBOOKS -->
+    <section id="panel-vendors" class="panel-section" role="tabpanel" aria-labelledby="tab-vendors">
+      <div class="kpi-grid" aria-label="Vendor fleet health summary">
+        <article class="kpi-card">
+          <span class="kpi-label">Active / In-Flight Partners</span>
+          <strong id="kpi-live-partners" class="kpi-value">0</strong>
+          <span class="kpi-meta">EOR &amp; Benefits network tracked</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Fleet Data Quality Health</span>
+          <strong id="kpi-data-health" class="kpi-value text-good">0%</strong>
+          <span class="kpi-meta">Checks passed across all partner gates</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Open Compliance &amp; Data Defects</span>
+          <strong id="kpi-open-defects" class="kpi-value text-danger">0</strong>
+          <span class="kpi-meta">DPA, cutoff, addendum, or SOP gaps</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Average Partner SLA Score</span>
+          <strong id="kpi-avg-sla" class="kpi-value">0%</strong>
+          <span class="kpi-meta">Rolling service-level compliance</span>
+        </article>
+      </div>
+
+      <article class="card audit-card">
+        <div class="card-head">
+          <div>
+            <h2>Automated Vendor Data Quality &amp; Compliance Audit</h2>
+            <p id="audit-summary-line" class="card-sub">Validates GDPR/DPA execution, payroll cutoff freshness, SLA addenda, escalation contacts, and country SOP parity.</p>
+          </div>
+          <button id="btn-run-audit" class="btn btn-primary" type="button">Run automated data audit</button>
+        </div>
+        <div id="audit-findings-list" class="findings-list" aria-live="polite"></div>
+      </article>
+
+      <article class="card">
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <label class="filter-item">
+              <span class="sr-only">Search partners</span>
+              <input id="vendor-search" name="vendorSearch" type="search" autocomplete="off" placeholder="Search partner code, name, or region…" />
+            </label>
+            <label class="filter-item">
+              <span class="sr-only">Filter by lifecycle stage</span>
+              <select id="vendor-stage-filter" name="vendorStage">
+                <option value="all">All Lifecycle Stages</option>
+                <option value="Live">Live</option>
+                <option value="Onboarding">Onboarding</option>
+                <option value="Legal & DPA">Legal &amp; DPA</option>
+                <option value="Renewal">Renewal</option>
+                <option value="Migration">Migration</option>
+              </select>
+            </label>
+          </div>
+          <div class="toolbar-actions">
+            <button id="btn-toggle-add-vendor" class="btn btn-primary" type="button">Onboard partner</button>
+            <button id="btn-export-vendors-csv" class="btn btn-secondary" type="button">Export roster CSV</button>
+            <button id="btn-reset-all" class="btn btn-ghost" type="button">Reset sample data</button>
+          </div>
+        </div>
+
+        <div id="vendor-form-panel" class="drawer-form" hidden>
+          <h3>Onboard New EOR or Benefits Partner</h3>
+          <form id="vendor-form" class="form-grid" novalidate>
+            <label class="field">
+              <span>Partner Code</span>
+              <input id="v-code" name="code" type="text" autocomplete="off" required placeholder="EOR-FR-09…" />
+            </label>
+            <label class="field">
+              <span>Partner Legal Name</span>
+              <input id="v-name" name="name" type="text" autocomplete="off" required placeholder="Hexagone Payroll SAS…" />
+            </label>
+            <label class="field">
+              <span>Country / Region</span>
+              <input id="v-region" name="region" type="text" autocomplete="off" required placeholder="France (EMEA)…" />
+            </label>
+            <label class="field">
+              <span>Partner Type</span>
+              <select id="v-type" name="type">
+                <option value="EOR Partner">EOR Partner</option>
+                <option value="Benefits Provider">Benefits Provider</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Lifecycle Stage</span>
+              <select id="v-stage" name="stage">
+                <option value="Onboarding">Onboarding</option>
+                <option value="Legal & DPA">Legal &amp; DPA</option>
+                <option value="Live">Live</option>
+                <option value="Renewal">Renewal</option>
+                <option value="Migration">Migration</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>SLA Score (%)</span>
+              <input id="v-sla" name="slaScore" type="number" min="50" max="100" value="95" required />
+            </label>
+            <label class="field">
+              <span>Renewal Date</span>
+              <input id="v-renewal" name="renewalDate" type="date" value="2027-06-01" required />
+            </label>
+            <label class="field">
+              <span>VRM Owner</span>
+              <input id="v-owner" name="owner" type="text" autocomplete="off" value="Ifeoluwa A." required />
+            </label>
+            <label class="checkbox-field">
+              <input id="v-dpa" type="checkbox" checked />
+              <span>GDPR / DPA Executed</span>
+            </label>
+            <label class="checkbox-field">
+              <input id="v-cutoff" type="checkbox" checked />
+              <span>Payroll Cutoff &amp; Statutory SOP Verified</span>
+            </label>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Add partner to network</button>
+              <button id="btn-cancel-vendor" class="btn btn-ghost" type="button">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table class="clean-table" aria-label="Partner operations roster">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Partner &amp; Region</th>
+                <th>Stage</th>
+                <th>Data Quality</th>
+                <th>SLA</th>
+                <th>Renewal</th>
+                <th>Owner</th>
+              </tr>
+            </thead>
+            <tbody id="vendor-table-body"></tbody>
+          </table>
+          <div id="vendor-empty-state" class="empty-state" hidden>
+            No partners match the current filter. Adjust the search or lifecycle stage dropdown.
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Standardized Lifecycle Playbooks</h2>
+            <p id="playbook-summary" class="card-sub">Switch between Onboarding, Renewal, Launch, and Migration runbooks to verify cross-functional handoffs.</p>
+          </div>
+          <label class="compact-select" for="playbook-select">
+            <span class="sr-only">Select lifecycle playbook</span>
+            <select id="playbook-select" name="playbookSelect">
+              <option value="onboarding">New Partner Onboarding</option>
+              <option value="renewal">Annual Partner Renewal</option>
+              <option value="launch">Country Launch Readiness</option>
+              <option value="migration">EOR Partner Migration</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="progress-row">
+          <div class="progress-track" aria-hidden="true">
+            <div id="playbook-progress-bar" class="progress-fill" style="width: 50%"></div>
+          </div>
+          <span id="playbook-progress-text" class="progress-text">0 / 6 complete (0%)</span>
+        </div>
+
+        <div id="playbook-checklist" class="checklist-grid"></div>
+      </article>
+    </section>
+
+    <!-- PANEL 2: AI & HUMAN-IN-THE-LOOP (HITL) GOVERNANCE -->
+    <section id="panel-ai" class="panel-section" role="tabpanel" aria-labelledby="tab-ai" hidden>
+      <div class="kpi-grid" aria-label="AI workflow impact and governance summary">
+        <article class="kpi-card">
+          <span class="kpi-label">Monthly Hours Saved</span>
+          <strong id="kpi-ai-hours" class="kpi-value text-good">0 hrs</strong>
+          <span class="kpi-meta">Net manual capacity unlocked by AI builds</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Avg. Error / Rework Delta</span>
+          <strong id="kpi-error-drop" class="kpi-value">0%</strong>
+          <span class="kpi-meta">Across active scaled AI workflows</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Scaled Production Builds</span>
+          <strong id="kpi-active-scale" class="kpi-value">0</strong>
+          <span class="kpi-meta">Documented &amp; adopted by team</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Flagged Iterate / Retire</span>
+          <strong id="kpi-retire-count" class="kpi-value text-warn">0</strong>
+          <span class="kpi-meta">Under review for accuracy or retirement</span>
+        </article>
+      </div>
+
+      <div class="two-col-grid">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Human Oversight (HITL) Classifier</h2>
+              <p class="card-sub">Determine before shipping whether a workflow acts autonomously, drafts for approval, or stays human-led.</p>
+            </div>
+            <span id="hitl-tier-badge" class="status-pill pill-good">Tier 1: Autonomous AI</span>
+          </div>
+
+          <form id="hitl-form" class="form-grid-two" novalidate>
+            <label class="field span-2">
+              <span>AI Workflow Name</span>
+              <input id="wf-name" name="wfName" type="text" autocomplete="off" required placeholder="e.g. Monthly Benefits Cutoff Slack Reminder…" />
+            </label>
+            <label class="field">
+              <span>Operations Area</span>
+              <input id="wf-area" name="wfArea" type="text" autocomplete="off" value="Vendor Onboarding" required />
+            </label>
+            <label class="field">
+              <span>Compliance / Legal Risk</span>
+              <select id="wf-risk" name="wfRisk">
+                <option value="Low">Low (No statutory liability)</option>
+                <option value="Medium" selected>Medium (SOP / deadline sensitive)</option>
+                <option value="High">High (GDPR / DPA / statutory payroll)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Platform Data Sensitivity</span>
+              <select id="wf-sensitivity" name="wfSensitivity">
+                <option value="Read-Only">Read-Only Analytics</option>
+                <option value="Draft Only" selected>Draft Only (Human commits)</option>
+                <option value="Live Platform Write">Live Platform Write</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Reversibility if Wrong</span>
+              <select id="wf-reversibility" name="wfReversibility">
+                <option value="Easy" selected>Easy (Zero customer impact)</option>
+                <option value="Moderate">Moderate (Requires partner followup)</option>
+                <option value="Hard">Hard (Regulatory or payroll impact)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Manual Baseline (hrs/mo)</span>
+              <input id="wf-baseline" name="wfBaseline" type="number" min="1" step="0.5" value="10" required />
+            </label>
+            <label class="field">
+              <span>AI Hours Saved (hrs/mo)</span>
+              <input id="wf-saved" name="wfSaved" type="number" min="0" step="0.5" value="7.5" required />
+            </label>
+            <label class="field">
+              <span>Error Rate Before (%)</span>
+              <input id="wf-err-before" name="wfErrBefore" type="number" min="0" max="100" value="15" required />
+            </label>
+            <label class="field">
+              <span>Error Rate After (%)</span>
+              <input id="wf-err-after" name="wfErrAfter" type="number" min="0" max="100" value="5" required />
+            </label>
+
+            <div class="hitl-preview span-2">
+              <div class="hitl-preview-top">
+                <span class="mono-label">REQUIRED GUARDRAIL</span>
+                <span id="hitl-decision-badge" class="status-pill pill-good">Recommended: Scale</span>
+              </div>
+              <p id="hitl-guardrail-text" class="hitl-guardrail">AI prepares structured output and checklist; VRM reviews and approves before external partner send or DB commit.</p>
+            </div>
+
+            <div class="form-actions span-2">
+              <button id="btn-add-workflow" class="btn btn-primary" type="submit">Add to AI workflow ledger</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Oversight Tier Distribution</h2>
+              <p class="card-sub">Monthly hours reclaimed broken down by governance tier across the active workflow portfolio.</p>
+            </div>
+          </div>
+          <div id="hitl-breakdown-chart" class="breakdown-bars"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>AI Workflow Impact &amp; Retire Ledger</h2>
+            <p class="card-sub">Click any governance status pill to cycle between <strong>Scale</strong>, <strong>Iterate</strong>, and <strong>Retire</strong>.</p>
+          </div>
+          <button id="btn-export-ai-csv" class="btn btn-secondary" type="button">Export AI ledger CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table class="clean-table" aria-label="AI workflow governance ledger">
+            <thead>
+              <tr>
+                <th>Workflow &amp; Guardrail</th>
+                <th>HITL Oversight Tier</th>
+                <th>Time Saved / Mo</th>
+                <th>Error Change</th>
+                <th>Lifecycle Decision</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ai-workflow-table-body"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- PANEL 3: ESCALATIONS, DECISION LOG & EXECUTIVE OPS UPDATE -->
+    <section id="panel-escalations" class="panel-section" role="tabpanel" aria-labelledby="tab-escalations" hidden>
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Zendesk Root-Cause Cluster Summary</h2>
+            <p class="card-sub">Recurring escalation patterns mapped directly to procedure, Zendesk tooling, or partner training fixes.</p>
+          </div>
+        </div>
+        <div id="root-cause-summary" class="cluster-grid"></div>
+      </article>
+
+      <article class="card">
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <label class="filter-item">
+              <span class="sr-only">Filter by root cause</span>
+              <select id="esc-cause-filter" name="escCause">
+                <option value="all">All Root Causes</option>
+                <option value="Missing Cutoff SOP">Missing Cutoff SOP</option>
+                <option value="Vendor Data Mismatch">Vendor Data Mismatch</option>
+                <option value="Partner SLA Miss">Partner SLA Miss</option>
+                <option value="Zendesk Routing Gap">Zendesk Routing Gap</option>
+              </select>
+            </label>
+            <label class="filter-item">
+              <span class="sr-only">Filter by resolution status</span>
+              <select id="esc-status-filter" name="escStatus">
+                <option value="all">All Ticket States</option>
+                <option value="Open">Open Root Causes</option>
+                <option value="Fixed">Fixed at Root</option>
+              </select>
+            </label>
+          </div>
+          <div class="toolbar-actions">
+            <button id="btn-toggle-add-esc" class="btn btn-primary" type="button">Log Zendesk escalation</button>
+          </div>
+        </div>
+
+        <div id="esc-form-panel" class="drawer-form" hidden>
+          <h3>Log Vendor Escalation &amp; Root Cause</h3>
+          <form id="esc-form" class="form-grid" novalidate>
+            <label class="field">
+              <span>Vendor / Partner</span>
+              <input id="esc-vendor" name="escVendor" type="text" autocomplete="off" required placeholder="Iberia People Operations SL…" />
+            </label>
+            <label class="field">
+              <span>Country</span>
+              <input id="esc-country" name="escCountry" type="text" autocomplete="off" required placeholder="Spain…" />
+            </label>
+            <label class="field span-2">
+              <span>Incident Summary</span>
+              <input id="esc-summary" name="escSummary" type="text" autocomplete="off" required placeholder="Describe ticket bottleneck or SLA miss…" />
+            </label>
+            <label class="field">
+              <span>Zendesk Case Tag</span>
+              <input id="esc-tag" name="escTag" type="text" autocomplete="off" required placeholder="vendor_es_sla_tag" />
+            </label>
+            <label class="field">
+              <span>Root Cause</span>
+              <select id="esc-cause" name="escCauseType">
+                <option value="Missing Cutoff SOP">Missing Cutoff SOP</option>
+                <option value="Vendor Data Mismatch">Vendor Data Mismatch</option>
+                <option value="Partner SLA Miss">Partner SLA Miss</option>
+                <option value="Zendesk Routing Gap">Zendesk Routing Gap</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Severity</span>
+              <select id="esc-severity" name="escSeverity">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Remediation Path</span>
+              <select id="esc-remediation" name="escRemediation">
+                <option value="SOP Update">SOP Update</option>
+                <option value="Tooling / Automation">Tooling / Automation</option>
+                <option value="Partner Training">Partner Training</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Rework Hours Lost</span>
+              <input id="esc-hours" name="escHours" type="number" min="0.5" step="0.5" value="2.5" required />
+            </label>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Add to escalation log</button>
+              <button id="btn-cancel-esc" class="btn btn-ghost" type="button">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table class="clean-table" aria-label="Zendesk vendor escalations">
+            <thead>
+              <tr>
+                <th>Ticket &amp; Tag</th>
+                <th>Partner &amp; Issue</th>
+                <th>Root Cause</th>
+                <th>Fix Path</th>
+                <th>Rework</th>
+                <th>Status &amp; Action</th>
+              </tr>
+            </thead>
+            <tbody id="escalation-table-body"></tbody>
+          </table>
+          <div id="esc-empty-state" class="empty-state" hidden>
+            No Zendesk escalations match your current filters.
+          </div>
+        </div>
+      </article>
+
+      <div class="two-col-grid">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Process Library &amp; Decision Log</h2>
+              <p class="card-sub">Record workflow governance calls, partner SOP changes, and tool retirements.</p>
+            </div>
+          </div>
+
+          <form id="decision-form" class="decision-form" novalidate>
+            <label class="field">
+              <span>Decision Title</span>
+              <input id="decision-title" name="decisionTitle" type="text" autocomplete="off" required placeholder="e.g. Lock cutoff calendar alerts 5 days prior…" />
+            </label>
+            <label class="field">
+              <span>Operational Rationale</span>
+              <textarea id="decision-rationale" name="decisionRationale" rows="2" required placeholder="Why this change prevents repeat escalations or rework…"></textarea>
+            </label>
+            <button id="btn-add-decision" class="btn btn-primary btn-sm" type="submit">Log process decision</button>
+          </form>
+
+          <div id="decision-log-list" class="decision-list"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Executive Vendor Ops Update</h2>
+              <p class="card-sub">Auto-compiled operational update ready for your VRM Lead or BizOps sync.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-copy-update" class="btn btn-primary btn-sm" type="button">Copy ops update</button>
+              <button id="btn-download-update" class="btn btn-secondary btn-sm" type="button">Download Markdown</button>
+              <button id="btn-print-update" class="btn btn-secondary btn-sm" type="button">Print / Save PDF</button>
+            </div>
+          </div>
+          <pre id="ops-update-preview" class="ops-doc"></pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- PANEL 4: HOW TO USE -->
+    <section id="panel-guide" class="panel-section" role="tabpanel" aria-labelledby="tab-guide" hidden>
+      <article class="card">
+        <h2>How to Use This Control Tower in 2 Minutes</h2>
+        <p class="guide-lead">
+          Managing external Employer of Record and Benefits partners globally fails when compliance deadlines live in one sheet, Zendesk escalations live in another, and AI automations launch without safety boundaries. This workspace unifies partner data quality, lifecycle playbooks, Human-in-the-Loop AI governance, and weekly leadership updates in one browser-based tool.
+        </p>
+
+        <div class="guide-steps">
+          <div class="guide-step">
+            <span class="step-badge">1</span>
+            <h3>Audit Vendor Data &amp; Playbooks</h3>
+            <p>Open <strong>Vendor Audit &amp; Playbooks</strong> and click <strong>Run automated data audit</strong> to expose missing GDPR DPAs, stale payroll cutoffs, or unconfigured escalation contacts. Fix items with one click and step through Onboarding or Migration playbooks.</p>
+          </div>
+          <div class="guide-step">
+            <span class="step-badge">2</span>
+            <h3>Classify AI Guardrails</h3>
+            <p>Open <strong>AI &amp; HITL Governance</strong> to score any workflow by legal risk, data mutation scope, and reversibility. The tool assigns Tier 1 Autonomous, Tier 2 Draft + Human Approve, or Tier 3 Human-Led, and lets you retire low-ROI builds.</p>
+          </div>
+          <div class="guide-step">
+            <span class="step-badge">3</span>
+            <h3>Fix Root Causes &amp; Share Updates</h3>
+            <p>Switch to <strong>Escalations &amp; Ops Update</strong> to cluster repeat Zendesk tickets, log structural SOP or automation fixes, update the Decision Log, and export your executive summary.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Plain-English Glossary</h2>
+        <div class="glossary-grid">
+          <div class="glossary-card">
+            <h4>EOR Partner &amp; Benefits Provider</h4>
+            <p>In-country legal employers and statutory benefits vendors that handle local contracts, payroll taxes, and worker compliance across countries where a platform hires remotely.</p>
+          </div>
+          <div class="glossary-card">
+            <h4>Human-in-the-Loop (HITL) Tier</h4>
+            <p>A safety boundary deciding whether an AI workflow executes autonomously (low-risk read-only alerts), drafts output for human approval, or only assists human experts on legal/compliance changes.</p>
+          </div>
+          <div class="glossary-card">
+            <h4>Automated Data Quality Rule</h4>
+            <p>Scheduled schema check (`DPA_SIGNED`, `PAYROLL_CUTOFF_FRESH`, `SLA_ADDENDUM_VALID`) that flags stale or missing vendor records automatically instead of waiting for manual spreadsheet audits.</p>
+          </div>
+          <div class="glossary-card">
+            <h4>Root-Cause Remediation</h4>
+            <p>Fixing the system behind repeat Zendesk escalations (updating an SOP, adding a routing rule or cutoff alert, or retraining a partner) so the ticket class does not return next payroll cycle.</p>
+          </div>
+        </div>
+
+        <div class="guide-actions">
+          <button id="guide-go-vendors" class="btn btn-primary" type="button">Open Vendor Audit &amp; Playbooks</button>
+          <button id="guide-go-ai" class="btn btn-secondary" type="button">Inspect AI &amp; HITL Governance</button>
+          <button id="guide-go-escalations" class="btn btn-secondary" type="button">View Escalations &amp; Ops Update</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Built by <strong>Ifeoluwa Aluko</strong> for AI-First Vendor &amp; Partner Operations. Persists locally in browser storage with zero server calls.</span>
+      <nav class="footer-links" aria-label="Author links">
+        <a href="https://github.com/ifecode" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/ifeoluwa-aluko" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://github.com/Ifecode/vendor-ops-ai-control-tower" target="_blank" rel="noopener noreferrer">Repository</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js?v=1"></script>
+</body>
+</html>
