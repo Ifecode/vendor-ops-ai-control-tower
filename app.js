@@ -4,7 +4,7 @@ import {
   INITIAL_AI_WORKFLOWS,
   INITIAL_ESCALATIONS,
   INITIAL_DECISIONS
-} from "./data.js?v=1";
+} from "./data.js?v=2";
 
 const STORAGE_KEY = "vendor_ops_control_tower_v1";
 
@@ -251,6 +251,8 @@ function renderVendorsSection() {
 
   if (state.lastAuditRunAt) {
     els.auditSummaryLine.textContent = `Last automated scan at ${state.lastAuditRunAt}: ${audit.passedChecks}/${audit.totalChecks} schema and compliance checks passed.`;
+  } else {
+    els.auditSummaryLine.textContent = "Validates GDPR/DPA execution, payroll cutoff freshness, SLA addenda, escalation contacts, and country SOP parity.";
   }
 
   if (audit.findings.length === 0) {
